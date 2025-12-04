@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diario: Donde Habita Mi Corazón</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #f5d0d0, #e8b6b6);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .diario-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            perspective: 1500px;
+            margin-bottom: 20px;
+        }
+
+        .diario {
+            position: relative;
+            width: 100%;
+            height: 550px;
+            transform-style: preserve-3d;
+            transition: transform 1.5s ease-in-out;
+        }
+
+        .diario.abierto {
+            transform: rotateY(-30deg);
+        }
+
+        .portada, .contraportada {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #8B0000, #B22222, #8B0000);
+            border-radius: 10px 0 0 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #FFD700;
+            cursor: pointer;
+            backface-visibility: hidden;
+            border: 2px solid #5a0000;
+            overflow: hidden;
+        }
+
+        .portada::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M50,30 C60,20 80,25 80,40 C80,55 50,70 50,70 C50,70 20,55 20,40 C20,25 40,20 50,30 Z" fill="none" stroke="%23FFD700" stroke-width="1.5"/></svg>') repeat;
+            opacity: 0.1;
+        }
+
+        .contraportada {
+            border-radius: 0 10px 10px 0;
+            background: linear-gradient(45deg, #B22222, #8B0000, #B22222);
+        }
+
+        .titulo {
+            font-size: 2.8rem;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 5px rgba(0, 0, 0, 0.5);
+            font-family: 'Dancing Script', cursive;
+            color: #FFEBCD;
+            z-index: 2;
+        }
+
+        .subtitulo {
+            font-size: 1.3rem;
+            font-style: italic;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #FFEBCD;
+            z-index: 2;
+        }
+
+        .instruccion {
+            position: absolute;
+            bottom: 30px;
+            font-size: 1rem;
+            background-color: rgba(139, 0, 0, 0.7);
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: #FFEBCD;
+            z-index: 2;
+        }
+
+        .paginas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 1s ease;
+        }
+
+        .pagina {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #fefefe;
+            border: 1px solid #ddd;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            backface-visibility: hidden;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.15);
+            border-radius: 5px;
+        }
+
+        .pagina.derecha {
+            transform-origin: left center;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .pagina.izquierda {
+            transform-origin: right center;
+            border-radius: 5px 0 0 5px;
+        }
+
+        .pagina-contenido {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .pagina-texto {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            resize: none;
+            font-family: 'Georgia', serif;
+            font-size: 1rem;
+            line-height: 1.6;
+            background-color: transparent;
+            transition: background-color 0.3s;
+        }
+
+        .pagina-texto:focus {
+            background-color: #fff8f8;
+        }
+
+        .fecha {
+            font-size: 1rem;
+            color: #8B0000;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .controles {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background-color: #8B0000;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Georgia', serif;
+            transition: background-color 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            background-color: #A52A2A;
+        }
+
+        .btn-anadir {
+            background-color: #8B0000;
+            margin-left: 10px;
+        }
+
+        .btn-guardar {
+            background-color: #2E8B57;
+        }
+
+        .btn-guardar:hover {
+            background-color: #3CB371;
+        }
+
+        .numero-pagina {
+            align-self: center;
+            color: #8B0000;
+            font-weight: bold;
+        }
+
+        .estado-guardado {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #2E8B57;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .estado-guardado.mostrar {
+            opacity: 1;
+        }
+
+        .oculto {
+            display: none;
+        }
+
+        .corazon {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: #FFD700;
+            transform: rotate(45deg);
+            opacity: 0.7;
+            z-index: 1;
+        }
+
+        .corazon::before, .corazon::after {
+            content: "";
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: #FFD700;
+            border-radius: 50%;
+        }
+
+        .corazon::before {
+            top: -15px;
+            left: 0;
+        }
+
+        .corazon::after {
+            top: 0;
+            left: -15px;
+        }
+
+        .corazon-1 {
+            top: 20%;
+            left: 15%;
+        }
+
+        .corazon-2 {
+            top: 70%;
+            left: 80%;
+        }
+
+        .corazon-3 {
+            top: 50%;
+            left: 60%;
+        }
+
+        .corazon-4 {
+            top: 30%;
+            left: 85%;
+        }
+
+        .info-paginas {
+            background-color: rgba(139, 0, 0, 0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 800px;
+            margin-top: 10px;
+        }
+
+        .controles-superiores {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .diario {
+                height: 450px;
+            }
+            
+            .titulo {
+                font-size: 2.2rem;
+            }
+            
+            .pagina {
+                padding: 20px;
+            }
+            
+            .controles {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .controles > div {
+                display: flex;
+                justify-content: center;
+                gap: 10px;
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="diario-container">
+        <div class="diario" id="diario">
+            <!-- Portada -->
+            <div class="portada" id="portada">
+                <div class="corazon corazon-1"></div>
+                <div class="corazon corazon-2"></div>
+                <div class="corazon corazon-3"></div>
+                <div class="corazon corazon-4"></div>
+                <h1 class="titulo">Donde Habita<br>Mi Corazón</h1>
+                <p class="subtitulo">29 Nov 2025 - 5 Feb 2026</p>
+                <p class="instruccion">Haz clic para abrir</p>
+            </div>
+            
+            <!-- Páginas del diario -->
+            <div class="paginas oculto" id="paginas">
+                <!-- Las páginas se generarán dinámicamente -->
+            </div>
+            
+            <!-- Contraportada -->
+            <div class="contraportada oculto" id="contraportada">
+                <h2 class="titulo">Mi Corazón<br>Agradece</h2>
+                <p class="subtitulo">Gracias por compartir tus sentimientos</p>
+                <p class="instruccion">Haz clic para cerrar</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="info-paginas">
+        <p>Todo lo que escribas se guarda automáticamente. Usa el botón "Añadir página" para agregar más páginas al día actual.</p>
+    </div>
+
+    <script>
+        // Variables globales
+        let paginaActual = 0;
+        let paginasPorDia = {};
+        let fechas = [];
+        let datosDiario = {};
+        const CLAVE_ALMACENAMIENTO = 'diarioCorazon2025_2026';
+        
+        // Generar fechas del 29 de noviembre de 2025 al 5 de febrero de 2026
+        function generarFechas() {
+            const inicio = new Date(2025, 10, 29); // 29 de noviembre de 2025
+            const fin = new Date(2026, 1, 5); // 5 de febrero de 2026
+            
+            for (let d = new Date(inicio); d <= fin; d.setDate(d.getDate() + 1)) {
+                fechas.push(new Date(d));
+            }
+            
+            // Inicializar páginas por día (1 página por defecto para cada día)
+            fechas.forEach(fecha => {
+                const fechaStr = fecha.toISOString().split('T')[0];
+                paginasPorDia[fechaStr] = 1;
+            });
+        }
+        
+        // Cargar datos guardados
+        function cargarDatosGuardados() {
+            const datosGuardados = localStorage.getItem(CLAVE_ALMACENAMIENTO);
+            if (datosGuardados) {
+                try {
+                    const datos = JSON.parse(datosGuardados);
+                    datosDiario = datos.datosDiario || {};
+                    paginasPorDia = datos.paginasPorDia || paginasPorDia;
+                    console.log('Datos cargados correctamente:', datosDiario);
+                } catch (e) {
+                    console.error('Error al cargar datos:', e);
+                    datosDiario = {};
+                }
+            }
+        }
+        
+        // Guardar datos
+        function guardarDatos() {
+            const datosParaGuardar = {
+                datosDiario: datosDiario,
+                paginasPorDia: paginasPorDia,
+                fechaGuardado: new Date().toISOString()
+            };
+            localStorage.setItem(CLAVE_ALMACENAMIENTO, JSON.stringify(datosParaGuardar));
+            
+            // Mostrar indicador de guardado
+            const estadoGuardado = document.getElementById('estadoGuardado');
+            if (estadoGuardado) {
+                estadoGuardado.classList.add('mostrar');
+                setTimeout(() => {
+                    estadoGuardado.classList.remove('mostrar');
+                }, 2000);
+            }
+            console.log('Datos guardados:', datosParaGuardar);
+        }
+        
+        // Guardar texto de una página específica
+        function guardarTextoPagina(fechaStr, numeroPagina, texto) {
+            if (!datosDiario[fechaStr]) {
+                datosDiario[fechaStr] = {};
+            }
+            datosDiario[fechaStr][`pagina${numeroPagina}`] = texto;
+            guardarDatos();
+        }
+        
+        // Elementos del DOM
+        const diario = document.getElementById('diario');
+        const portada = document.getElementById('portada');
+        const paginasContainer = document.getElementById('paginas');
+        const contraportada = document.getElementById('contraportada');
+        
+        // Crear páginas del diario
+        function crearPaginas() {
+            paginasContainer.innerHTML = '';
+            let paginaIndex = 0;
+            
+            // Crear elemento de estado de guardado
+            const estadoGuardado = document.createElement('div');
+            estadoGuardado.id = 'estadoGuardado';
+            estadoGuardado.className = 'estado-guardado';
+            estadoGuardado.textContent = '✓ Guardado';
+            paginasContainer.appendChild(estadoGuardado);
+            
+            fechas.forEach((fecha, diaIndex) => {
+                const fechaStr = fecha.toISOString().split('T')[0];
+                const numPaginas = paginasPorDia[fechaStr];
+                
+                for (let i = 0; i < numPaginas; i++) {
+                    paginaIndex++;
+                    const esPaginaIzquierda = (paginaIndex % 2 === 1);
+                    const pagina = document.createElement('div');
+                    pagina.className = `pagina ${esPaginaIzquierda ? 'izquierda' : 'derecha'} oculto`;
+                    pagina.id = `pagina${paginaIndex}`;
+                    
+                    const fechaFormateada = fecha.toLocaleDateString('es-ES', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                    
+                    const esUltimaPaginaDelDia = (i === numPaginas - 1);
+                    const textoPlaceholder = esUltimaPaginaDelDia ? 
+                        `Reflexiones finales del ${fecha.toLocaleDateString('es-ES', {day: 'numeric', month: 'long'})}...` :
+                        `Mis pensamientos del ${fecha.toLocaleDateString('es-ES', {day: 'numeric', month: 'long'})} (página ${i+1})...`;
+                    
+                    // Cargar texto guardado si existe
+                    const textoGuardado = datosDiario[fechaStr] ? 
+                        (datosDiario[fechaStr][`pagina${i+1}`] || '') : '';
+                    
+                    pagina.innerHTML = `
+                        <div class="fecha">${fechaFormateada}</div>
+                        <div class="controles-superiores">
+                            <button class="btn btn-guardar" onclick="guardarTodo()">Guardar todo</button>
+                        </div>
+                        <div class="pagina-contenido">
+                            <textarea class="pagina-texto" placeholder="${textoPlaceholder}" 
+                                      data-fecha="${fechaStr}" data-pagina="${i+1}">${textoGuardado}</textarea>
+                        </div>
+                        <div class="controles">
+                            <button class="btn" onclick="cambiarPagina(-1)">Anterior</button>
+                            <div>
+                                <span class="numero-pagina">Página ${paginaIndex}</span>
+                                ${esUltimaPaginaDelDia && diaIndex < fechas.length - 1 ? 
+                                    `<button class="btn btn-anadir" onclick="anadirPagina('${fechaStr}')">Añadir página</button>` : ''}
+                            </div>
+                            <button class="btn" onclick="cambiarPagina(1)">Siguiente</button>
+                        </div>
+                    `;
+                    
+                    paginasContainer.appendChild(pagina);
+                    
+                    // Añadir event listener para guardado automático
+                    const textarea = pagina.querySelector('.pagina-texto');
+                    textarea.addEventListener('input', function() {
+                        guardarTextoPagina(this.dataset.fecha, parseInt(this.dataset.pagina), this.value);
+                    });
+                }
+            });
+            
+            // Actualizar el total de páginas
+            window.totalPaginas = paginaIndex;
+        }
+        
+        // Guardar todo el contenido manualmente
+        function guardarTodo() {
+            const textareas = document.querySelectorAll('.pagina-texto');
+            textareas.forEach(textarea => {
+                const fechaStr = textarea.dataset.fecha;
+                const numeroPagina = parseInt(textarea.dataset.pagina);
+                guardarTextoPagina(fechaStr, numeroPagina, textarea.value);
+            });
+        }
+        
+        // Añadir página a un día específico
+        function anadirPagina(fechaStr) {
+            paginasPorDia[fechaStr]++;
+            crearPaginas();
+            // Mantener la página actual visible
+            actualizarVistaPaginas();
+            guardarDatos();
+        }
+        
+        // Abrir diario
+        function abrirDiario() {
+            diario.classList.add('abierto');
+            portada.classList.add('oculto');
+            paginasContainer.classList.remove('oculto');
+            paginaActual = 1;
+            actualizarVistaPaginas();
+        }
+        
+        // Cerrar diario
+        function cerrarDiario() {
+            diario.classList.remove('abierto');
+            paginasContainer.classList.add('oculto');
+            contraportada.classList.add('oculto');
+            portada.classList.remove('oculto');
+            paginaActual = 0;
+        }
+        
+        // Cambiar página
+        function cambiarPagina(direccion) {
+            paginaActual += direccion;
+            
+            if (paginaActual < 1) {
+                // Si estamos en la primera página y vamos hacia atrás, mostrar portada
+                cerrarDiario();
+                return;
+            }
+            
+            if (paginaActual > totalPaginas) {
+                // Si estamos en la última página y vamos hacia adelante, mostrar contraportada
+                paginasContainer.classList.add('oculto');
+                contraportada.classList.remove('oculto');
+                return;
+            }
+            
+            actualizarVistaPaginas();
+        }
+        
+        // Actualizar la vista de las páginas
+        function actualizarVistaPaginas() {
+            // Ocultar todas las páginas
+            for (let i = 1; i <= totalPaginas; i++) {
+                const pagina = document.getElementById(`pagina${i}`);
+                if (pagina) {
+                    pagina.classList.add('oculto');
+                }
+            }
+            
+            // Mostrar la página actual y la siguiente si existe
+            const paginaActualElem = document.getElementById(`pagina${paginaActual}`);
+            if (paginaActualElem) {
+                paginaActualElem.classList.remove('oculto');
+            }
+            
+            if (paginaActual < totalPaginas) {
+                const paginaSiguiente = document.getElementById(`pagina${paginaActual + 1}`);
+                if (paginaSiguiente) {
+                    paginaSiguiente.classList.remove('oculto');
+                }
+            }
+        }
+        
+        // Event listeners
+        portada.addEventListener('click', abrirDiario);
+        contraportada.addEventListener('click', cerrarDiario);
+        
+        // Guardar datos antes de cerrar la página
+        window.addEventListener('beforeunload', function() {
+            guardarTodo();
+        });
+        
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            generarFechas();
+            cargarDatosGuardados();
+            crearPaginas();
+        });
+    </script>
+</body>
+</html>
